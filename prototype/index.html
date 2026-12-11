@@ -140,6 +140,13 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .hero p.lead { font-size: 18px; color: var(--ink-2); max-width: 56ch; margin-top: 16px; }
 .search { grid-column: 1 / -1; margin-top: 4px; border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; display: grid; gap: 14px; position: relative; background: var(--sheet); }
 .search-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.search.is-rent .search-row { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+.head-lang { font: 500 12px var(--f-mono); text-decoration: none; padding: 8px 4px; }
+.head-lang:hover { text-decoration: underline; }
+.budgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.budget { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sheet); text-decoration: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.budget:hover { border-color: var(--ink); }
+.budget b { font-size: 20px; }
 .hero-media { min-height: 300px; }
 .trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-block: 8px 36px; position: relative; }
 .trust div { border-top: 1.5px solid var(--ink); padding-top: 12px; font-size: 14px; }
@@ -360,6 +367,9 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
 .m .search .seg button { flex: 1; }
 .m .search-row { grid-template-columns: 1fr 1fr; }
 .m .search-row .field:first-child, .m .search-row .btn { grid-column: 1 / -1; }
+.m .search.is-rent .search-row { grid-template-columns: 1fr 1fr; }
+.m .head-lang { display: none; }
+.m .budgets { grid-template-columns: 1fr 1fr; gap: 8px; }
 .m .trust { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding-block: 16px 24px; }
 .m .trust div { font-size: 13px; }
 .m .trust b { font-size: 14px; }
@@ -480,9 +490,9 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
     </nav>
     <div class="head-tools">
       <span class="ann ann-head" data-n="1">1</span>
+      <a class="head-lang" href="#home" data-lang="en" hreflang="en" lang="en" aria-label="English version">EN</a>
       <div class="seg seg-sm" role="group" aria-label="Валюта">
         <button type="button" data-cur="USD" aria-pressed="true">USD</button>
-        <button type="button" data-cur="RUB" aria-pressed="false">RUB</button>
         <button type="button" data-cur="EUR" aria-pressed="false">EUR</button>
       </div>
       <a class="fav-count" href="#catalog" aria-label="Избранное"><svg class="icon"><use href="#i-heart"/></svg><span id="fav-n" class="tnum">0</span></a>
@@ -498,9 +508,9 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
   <div class="wrap">
     <div class="hero">
       <div>
-        <div class="hero-eyebrow">ХУРГАДА · САХЛЬ-ХАШИШ · МАКАДИ · СОМА-БЕЙ · ЭЛЬ-ГУНА</div>
-        <h1>Квартиры в Хургаде. Покупка на расстоянии, без поездки</h1>
-        <p class="lead">Новостройки от застройщиков в рассрочку и проверенная вторичка. Онлайн-показ, юридическая проверка и помощь с оплатой.</p>
+        <div class="hero-eyebrow">КВАРТИРЫ В ХУРГАДЕ И НА КУРОРТАХ РЯДОМ</div>
+        <h1>Ваш дом у Красного моря</h1>
+        <p class="lead">Покупка на расстоянии, без поездки: оплата из-за рубежа, после которой объект регистрируется и дает право на ВНЖ. Новостройки в рассрочку, проверенная вторичка и аренда.</p>
       </div>
       <div class="ph hero-media"><span>Видео с дрона: побережье и комплексы<br>(автоплей без звука)</span></div>
         <form class="search" id="home-search">
@@ -508,6 +518,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
           <div class="seg" role="group" aria-label="Тип рынка">
             <button type="button" data-hmarket="new" aria-pressed="true">Новостройки</button>
             <button type="button" data-hmarket="resale" aria-pressed="false">Вторичка</button>
+            <button type="button" data-hmarket="rent" aria-pressed="false">Аренда</button>
           </div>
           <div class="search-row">
             <div class="field"><label for="hs-city">Где</label>
@@ -526,7 +537,13 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
                 <option value="2">2 спальни</option>
                 <option value="3">3+</option>
               </select></div>
-            <div class="field"><label for="hs-max">Бюджет до, <span class="cur-code">USD</span></label>
+            <div class="field rent-only" hidden><label for="hs-term">Срок</label>
+              <select class="input" id="hs-term">
+                <option value="month">Помесячно</option>
+                <option value="season">На сезон, 3–6 мес.</option>
+                <option value="year">На год и дольше</option>
+              </select></div>
+            <div class="field"><label for="hs-max"><span id="hs-max-label">Бюджет до</span>, <span class="cur-code">USD</span></label>
               <input class="input tnum" id="hs-max" inputmode="numeric" placeholder="например, 80 000"></div>
             <button class="btn btn-primary" type="submit">Показать</button>
           </div>
@@ -545,6 +562,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
   <div class="wrap">
     <div class="section">
       <div class="sec-head"><h2><span class="ann" data-n="4">4</span>Подборки</h2></div>
+      <div class="budgets" id="budgets"></div>
       <div class="row" id="collections"></div>
     </div>
 
@@ -596,7 +614,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
         <div class="stack">
           <h2>Подберём 5 вариантов под ваш бюджет за 15 минут</h2>
           <p class="muted">Ответьте на 3 вопроса — пришлём подборку с ценами, планировками и видео в Telegram или WhatsApp.</p>
-          <div class="ph" style="min-height:140px"><span>фото менеджера + «отвечаем с 9 до 21 по Москве»</span></div>
+          <div class="ph" style="min-height:140px"><span>фото менеджера + «отвечаем с 9 до 21 по времени Хургады»</span></div>
         </div>
         <div id="quiz-body" aria-live="polite"></div>
       </div>
@@ -1166,7 +1184,8 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
       <li><a href="#catalog">Избранное · <span id="fav-n2" class="tnum">0</span></a></li>
     </ul>
     <div class="stack" style="margin-top:24px">
-      <span class="label">Отвечаем с 9 до 21 по Москве</span>
+      <span class="label">Отвечаем с 9 до 21 по времени Хургады</span>
+      <a class="small" href="#home" data-lang="en" hreflang="en" lang="en">English version</a>
       <a class="btn btn-primary btn-block" href="#home" data-tg><svg class="icon"><use href="#i-tg"/></svg>Telegram</a>
       <a class="btn btn-block" href="#home" data-tg><svg class="icon"><use href="#i-wa"/></svg>WhatsApp</a>
       <span class="small muted">Телефон: [+20 …]</span>
@@ -1215,14 +1234,14 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
     { t: "2 спальни", m2: 78, price: 112000, left: 3 },
     { t: "Пентхаус, 2 спальни + терраса", m2: 120, price: 185000, left: 1 }
   ];
-  var COLLECTIONS = ["С рассрочкой 0%", "До 300 м до моря", "До $50 000", "Готовые с мебелью", "Подходят для ВНЖ", "Под сдачу в аренду"];
+  var COLLECTIONS = ["С рассрочкой 0%", "До 300 м до моря", "Готовые с мебелью", "Подходят для ВНЖ", "Под сдачу в аренду"];
 
   var NOTES = {
     home: [
-      "Валюта и Telegram видны всегда: русскоязычный покупатель считает в привычной валюте и общается в мессенджере, а не по форме.",
-      "Поиск с первого экрана: сразу выбор «новостройка / вторичка», бюджет в выбранной валюте.",
+      "Язык, валюта и Telegram видны всегда: покупатель читает на своем языке, считает в привычной валюте и пишет в мессенджер, а не в форму. Рублей нет: оплата в рублях не дает регистрации.",
+      "Поиск с первого экрана: «новостройки / вторичка / аренда». В аренде свои поля: срок и бюджет в месяц. Над поиском — УТП: белая покупка с правом на ВНЖ.",
       "Полоса доверия. Каждый пункт подтверждается фактом: адрес и фото офиса, имя юриста, запись показа.",
-      "Подборки — готовые посадочные страницы для SEO и рекламы, у каждой свой адрес.",
+      "Подборки. Сверху вход по бюджету: сколько объектов в каждой сумме видно сразу. Ниже тематические подборки — посадочные страницы для SEO и рекламы.",
       "Карточка ЖК показывает платёж в месяц и срок рассрочки, а не только полную цену.",
       "«Как купить удалённо» снимает главный страх — сделку на расстоянии. Ведёт на подробную страницу.",
       "Квиз — основной лид-магнит. Контакт только «имя + мессенджер», без телефона и e-mail.",
@@ -1268,6 +1287,15 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
     if (state.cur === "RUB") return (Math.round(v / 1e5) / 10).toLocaleString("ru-RU") + " млн ₽";
     return (state.cur === "USD" ? "$" : "€") + Math.round(v / 1000) + " тыс.";
   }
+  var BUDGETS = [50000, 100000, 200000, 500000];
+  function renderBudgets() {
+    var el = document.getElementById("budgets"); if (!el) return;
+    el.innerHTML = BUDGETS.map(function (b) {
+      var nP = PROJECTS.filter(function (p) { return p.from <= b; }).length;
+      var nL = LISTINGS.filter(function (l) { return l.price <= b; }).length;
+      return '<a class="budget" href="#catalog" data-budget="' + b + '"><span class="label">Бюджет до</span><b class="tnum">' + fmt(b) + '</b><span class="muted small">' + nP + ' ЖК · ' + nL + ' на вторичке</span></a>';
+    }).join("");
+  }
   function monthly(price, dp, years) { return price * (1 - dp / 100) / (years * 12); }
   function bedsLabel(b) { return b === 0 ? "Студия" : b + (b === 1 ? " спальня" : " спальни"); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -1307,6 +1335,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
       el.textContent = (el.dataset.pre || "") + fmt(Number(el.dataset.usd)) + (el.dataset.post || "");
     });
     document.querySelectorAll(".cur-code").forEach(function (el) { el.textContent = state.cur; });
+    if (!root) renderBudgets();
     document.querySelectorAll(".pin").forEach(function (el) { el.textContent = fmtShort(Number(el.dataset.pin)); });
   }
 
@@ -1602,7 +1631,30 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
     var mk = t.closest("[data-market]");
     if (mk) { state.market = mk.dataset.market; renderCatalog(); return; }
     var hm = t.closest("[data-hmarket]");
-    if (hm) { state.hMarket = hm.dataset.hmarket; document.querySelectorAll("[data-hmarket]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === hm)); }); return; }
+    if (hm) {
+      state.hMarket = hm.dataset.hmarket;
+      document.querySelectorAll("[data-hmarket]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === hm)); });
+      var rent = state.hMarket === "rent";
+      document.getElementById("home-search").classList.toggle("is-rent", rent);
+      document.querySelectorAll(".rent-only").forEach(function (f) { f.hidden = !rent; });
+      document.getElementById("hs-max-label").textContent = rent ? "В месяц до" : "Бюджет до";
+      document.getElementById("hs-max").placeholder = rent ? "например, 700" : "например, 80 000";
+      return;
+    }
+    var lg = t.closest("[data-lang]");
+    if (lg) {
+      e.preventDefault();
+      toast("Прототип: английская версия сайта — после запуска русской. Переключатель запоминает выбор и ведет на /en/ той же страницы.");
+      return;
+    }
+    var bg = t.closest("[data-budget]");
+    if (bg) {
+      e.preventDefault();
+      state.market = "new";
+      document.getElementById("f-max").value = Math.round(Number(bg.dataset.budget) * RATES[state.cur]);
+      if (location.hash === "#catalog") route(); else location.hash = "catalog";
+      return;
+    }
     var bd = t.closest("[data-beds]");
     if (bd) { state.beds = bd.dataset.beds; document.querySelectorAll("[data-beds]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === bd)); }); renderCatalog(); return; }
     var vw = t.closest("[data-view]");
@@ -1625,6 +1677,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
     e.preventDefault();
     if (e.target.id === "quiz-form") { quizStep++; renderQuiz(); return; }
     if (e.target.id === "home-search") {
+      if (state.hMarket === "rent") { toast("Прототип: каталог аренды — следующий этап. Здесь откроется список с ценой в месяц, сроком и датами заезда."); return; }
       state.market = state.hMarket;
       document.getElementById("f-city").value = document.getElementById("hs-city").value;
       document.getElementById("f-max").value = document.getElementById("hs-max").value;
@@ -1643,6 +1696,7 @@ body.no-ann .device-wrap.phone .mnotes { display: none; }
   window.addEventListener("hashchange", route);
 
   /* ---------- boot ---------- */
+  renderBudgets();
   document.getElementById("collections").innerHTML = COLLECTIONS.map(function (c) { return '<a class="chip" href="#catalog">' + esc(c) + "</a>"; }).join("");
   document.getElementById("home-projects").innerHTML = PROJECTS.slice(0, 3).map(projectCard).join("");
   document.getElementById("home-listings").innerHTML = LISTINGS.slice(0, 4).map(listingCard).join("");
